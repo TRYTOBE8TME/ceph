@@ -81,12 +81,12 @@ namespace file::listing {
     Notifiable* n;
     sf::path rp;
 
+    friend class Inotify;
+    friend class RedisNotify;
+  protected:
     Notify(Notifiable* n, const std::string& bucket_root)
       : n(n), rp(bucket_root)
       {}
-
-    friend class Inotify;
-    friend class RedisNotify;
   public:
     static std::unique_ptr<Notify> factory(Notifiable* n, const std::string& bucket_root, const std::string& notification_option);
     
@@ -321,12 +321,11 @@ namespace file::listing {
   {
     using event_callback_map_t = ankerl::unordered_dense::map<std::string, void*>;
 
-    std::thread thrd;
     boost::asio::io_context io;
     std::shared_ptr<boost::redis::connection> conn = std::make_shared<boost::redis::connection>(boost::asio::make_strand(io)); //if we move receiver inside then remove this too
     event_callback_map_t event_callback_map;
 
-    /*Calling thread at the end as class members 
+    /*Calling thread at the end as class members
      * gets initialised in the same order as they're declared */
     std::thread thrd;
 
